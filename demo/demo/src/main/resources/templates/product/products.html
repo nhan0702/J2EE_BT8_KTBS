@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Product Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            min-width: 260px;
+            padding: 10px 14px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .sort-select {
+            min-width: 180px;
+            padding: 10px 14px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .search-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .btn-search {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-search:hover {
+            background: #16a34a;
+        }
+
+        .btn-clear {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 10px 12px;
+        }
+
+        .search-result {
+            margin-bottom: 18px;
+            color: #cbd5e1;
+        }
+
+        .btn-add {
+            background: #f97316;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #ea580c;
+        }
+
+        .btn-cart-link {
+            background: #14b8a6;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn-cart-link:hover {
+            background: #0f766e;
+        }
+
+        .table-wrapper {
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #111827;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        td {
+            padding: 16px;
+            border-top: 1px solid #334155;
+        }
+
+        tbody tr:hover {
+            background: #334155;
+        }
+
+        .product-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: #3b82f6;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+        }
+
+        .btn-edit:hover {
+            background: #2563eb;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .btn-cart {
+            background: #14b8a6;
+        }
+
+        .btn-cart:hover {
+            background: #0f766e;
+        }
+
+        .cart-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .qty-input {
+            width: 70px;
+            padding: 6px 8px;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            background: #2563eb;
+        }
+
+        .pagination-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .pagination-btn.disabled {
+            background: #475569;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .pagination-info {
+            color: #cbd5e1;
+        }
+
+        .navbar {
+            background: #111827;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: -30px -30px 30px -30px;
+        }
+
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: 600;
+            color: #f97316;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <div class="navbar-brand">Product Management</div>
+        <div class="navbar-right">
+            <span class="user-info" th:text="'Logged in as: ' + ${#authentication.name}"></span>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="topbar">
+            <div class="title">Product Management</div>
+            <div class="topbar-actions">
+                <form class="search-form" th:action="@{/products}" method="get">
+                    <input class="search-input" type="search" name="keyword" placeholder="Search product name..."
+                        th:value="${keyword}">
+                    <select class="sort-select" name="categoryId">
+                        <option value="">All categories</option>
+                        <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"
+                            th:selected="${categoryId != null && category.id == categoryId}"></option>
+                    </select>
+                    <select class="sort-select" name="sort">
+                        <option value="">Default sort</option>
+                        <option value="priceAsc" th:selected="${sort == 'priceAsc'}">Price ascending</option>
+                        <option value="priceDesc" th:selected="${sort == 'priceDesc'}">Price descending</option>
+                    </select>
+                    <button class="btn-search" type="submit">Search</button>
+                    <a class="btn-clear" th:if="${keyword != null && !#strings.isEmpty(keyword)}"
+                        th:href="@{/products}">Clear</a>
+                </form>
+                <a th:href="@{/cart}" class="btn-cart-link" th:text="'Cart (' + ${cartItemCount} + ')'">Cart</a>
+                <a th:if="${isAdmin}" href="/products/create" class="btn-add">+ Add Product</a>
+            </div>
+        </div>
+
+        <div class="search-result" th:if="${keyword != null && !#strings.isEmpty(keyword)}">
+            Search results for: <strong th:text="${keyword}"></strong>
+        </div>
+
+        <div class="search-result" th:if="${categoryId != null}">
+            Filtered by category:
+            <strong th:text="${selectedCategoryName}"></strong>
+        </div>
+
+        <div class="search-result" th:if="${sort == 'priceAsc'}">
+            Sorted by price: low to high
+        </div>
+
+        <div class="search-result" th:if="${sort == 'priceDesc'}">
+            Sorted by price: high to low
+        </div>
+
+        <div th:if="!${isAdmin}"
+            style="background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>Notice:</strong> You do not have permission to add, edit, or delete products. Contact administrator
+            for access.
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Image</th>
+                        <th>Category</th>
+                        <th>Cart</th>
+                        <th th:if="${isAdmin}">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(products)}">
+                        <td th:colspan="${isAdmin ? '7' : '6'}" class="empty">
+                            <span th:if="${keyword != null && !#strings.isEmpty(keyword)}">No products found matching the keyword.</span>
+                            <span th:unless="${keyword != null && !#strings.isEmpty(keyword)}">No products available</span>
+                        </td>
+                    </tr>
+
+                    <tr th:each="product, iterStat : ${products}">
+                        <td th:text="${currentPage * pageSize + iterStat.count}"></td>
+                        <td th:text="${product.name}"></td>
+                        <td th:text="${#numbers.formatInteger(product.price,0,'COMMA') + ' đ'}"></td>
+
+                        <td>
+                            <img th:if="${product.image != null}"
+                                th:src="@{/products/image/{img}(img=${product.image})}" class="product-image">
+                        </td>
+
+                        <td th:text="${product.category?.name}"></td>
+
+                        <td>
+                            <form class="cart-form" th:action="@{/products/add-to-cart}" method="post">
+                                <input type="hidden" name="productId" th:value="${product.id}">
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="categoryId" th:value="${categoryId}">
+                                <input type="hidden" name="page" th:value="${currentPage}">
+                                <input type="hidden" name="sort" th:value="${sort}">
+                                <input class="qty-input" type="number" name="quantity" min="1" value="1">
+                                <button type="submit" class="btn btn-cart">Add to Cart</button>
+                            </form>
+                        </td>
+
+                        <td th:if="${isAdmin}">
+                            <a th:href="@{/products/edit/{id}(id=${product.id})}" class="btn btn-edit">Edit</a>
+                            <a th:href="@{/products/delete/{id}(id=${product.id})}" class="btn btn-delete"
+                                onclick="return confirm('Delete this product?')">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" th:if="${totalPages > 0}">
+            <a class="pagination-btn"
+                th:classappend="${!hasPrevious} ? ' disabled' : ''"
+                th:href="${hasPrevious} ? @{/products(page=${currentPage - 1}, keyword=${keyword}, sort=${sort}, categoryId=${categoryId})} : '#'">Previous</a>
+            <span class="pagination-info" th:text="'Page ' + (${currentPage} + 1) + ' / ' + ${totalPages}"></span>
+            <a class="pagination-btn"
+                th:classappend="${!hasNext} ? ' disabled' : ''"
+                th:href="${hasNext} ? @{/products(page=${currentPage + 1}, keyword=${keyword}, sort=${sort}, categoryId=${categoryId})} : '#'">Next</a>
+        </div>
+    </div>
+
+</body>
+
+</html>

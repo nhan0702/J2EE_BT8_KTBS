@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Shopping Cart</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .title {
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .btn-link {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            background: #2563eb;
+        }
+
+        .btn-link:hover {
+            background: #1d4ed8;
+        }
+
+        .summary {
+            margin-bottom: 18px;
+            color: #cbd5e1;
+        }
+
+        .alert {
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        .alert-success {
+            background: #14532d;
+            color: #dcfce7;
+        }
+
+        .alert-error {
+            background: #7f1d1d;
+            color: #fee2e2;
+        }
+
+        .table-wrapper {
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #111827;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        td {
+            padding: 16px;
+            border-top: 1px solid #334155;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .product-image {
+            width: 72px;
+            height: 72px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .total-box {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .checkout-bar {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .checkout-btn {
+            border: none;
+            cursor: pointer;
+            padding: 12px 18px;
+            border-radius: 8px;
+            background: #f97316;
+            color: white;
+            font-weight: 600;
+        }
+
+        .checkout-btn:hover {
+            background: #ea580c;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div class="title">Shopping Cart</div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <a class="btn-link" th:href="@{/orders/history}">Order History</a>
+                <a class="btn-link" th:href="@{/products}">Back to products</a>
+            </div>
+        </div>
+
+        <div class="summary" th:text="'Items in cart: ' + ${cartItemCount}"></div>
+
+        <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Image</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(cartItems)}">
+                        <td colspan="5" class="empty">Your cart is empty</td>
+                    </tr>
+                    <tr th:each="item : ${cartItems}">
+                        <td th:text="${item.productName}"></td>
+                        <td>
+                            <img th:if="${item.image != null}"
+                                th:src="@{/products/image/{img}(img=${item.image})}"
+                                class="product-image">
+                        </td>
+                        <td th:text="${#numbers.formatInteger(item.price, 0, 'COMMA') + ' đ'}"></td>
+                        <td th:text="${item.quantity}"></td>
+                        <td th:text="${#numbers.formatInteger(item.subtotal, 0, 'COMMA') + ' đ'}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total-box" th:text="'Total: ' + ${#numbers.formatInteger(cartTotal, 0, 'COMMA')} + ' đ'"></div>
+
+        <div class="checkout-bar" th:if="${!#lists.isEmpty(cartItems)}">
+            <form th:action="@{/cart/checkout}" method="post">
+                <button type="submit" class="checkout-btn">Checkout</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>
